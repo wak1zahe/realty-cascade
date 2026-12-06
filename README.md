@@ -1,55 +1,68 @@
-# Каскад моделей стоимости жилья (King County House Sales) + приложение в Docker
+# 🏠 Прогноз стоимости дома: каскад моделей
 
-Данные: Kaggle "House Sales in King County, USA" (harlfoxem/housesalesprediction),
-21 613 продаж домов в округе King (Сиэтл и окрестности), май 2014 - май 2015.
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://realty-cascade.streamlit.app)
 
-Каскад:
-1. Сегментатор по характеристикам дома: эконом (grade <= 6), стандарт (7-8), выше среднего (9),
-   премиум (grade >= 10, берег воды или вид 3-4).
-2. Эксперт сегмента: модель (или ансамбль), выбранная по кросс-валидации именно на этом сегменте.
+**Приложение:** https://realty-cascade.streamlit.app
+**Docker-образ:** https://github.com/wak1zahe/realty-cascade/pkgs/container/realty-cascade
 
-## Файлы
-- `Cascade_KingCountyHouses.py` - обучение и сохранение каскада (models/cascade.joblib), таблицы и графики в results/
-- `cascade.py` - общая логика: признаки, сегментатор, предсказание
-- `app.py` - приложение (Streamlit): вводишь параметры дома, получаешь цену и путь по каскаду
-- `Dockerfile`, `requirements.txt` - контейнер с приложением и моделями
-- `.github/workflows/docker.yml` - автосборка образа на GitHub (ghcr.io)
+Веб-приложение оценивает стоимость дома в округе King County (Сиэтл и пригороды, штат Вашингтон).
+Вводишь параметры дома и получаешь прогнозную цену, вилку по типичной ошибке и путь по каскаду моделей.
 
-## Запуск без Docker
-    pip install -r requirements-train.txt
-    python Cascade_KingCountyHouses.py      (2 мин, переобучает каскад; можно пропустить - модели уже в models/)
-    streamlit run app.py                    (откроется http://localhost:8501)
+![Скриншот приложения](app_screenshot.jpg)
 
-## Docker
-    docker build -t realty-cascade .
-    docker run -p 8501:8501 realty-cascade
-Открыть http://localhost:8501
+## Как пользоваться
+1. Открой приложение по ссылке выше.
+2. Выбери почтовый индекс (район) и класс постройки, укажи площадь, число спален и ванных, год постройки и т.д.
+   По умолчанию стоят типичные значения.
+3. Нажми **«Рассчитать стоимость»**.
 
-## Ссылка на контейнер: Docker Hub
-    docker login
-    docker build -t <логин>/realty-cascade:1.0 .
-    docker push <логин>/realty-cascade:1.0
-Ссылка: https://hub.docker.com/r/<логин>/realty-cascade
-Запуск у кого угодно: `docker run -p 8501:8501 <логин>/realty-cascade:1.0`
+Приложение покажет:
+- прогнозную цену в долларах и вилку ± типичная ошибка для такого жилья;
+- сегмент, в который попал дом, и модель-эксперт, которая его оценила;
+- прогноз каждой модели эксперта и для сравнения прогноз одной общей модели;
+- медианную цену квадратного метра в выбранном районе.
 
-## Ссылка на контейнер без Docker на компьютере: GitHub
-1. Создать на github.com публичный репозиторий `realty-cascade` и загрузить в него все файлы этой папки
-   (вместе со скрытой папкой .github).
-2. Вкладка Actions: сборка "Docker image" запустится сама (около 3 минут).
-3. Образ появится в разделе Packages репозитория; в настройках пакета сделать его Public.
-Ссылка: https://github.com/<логин>/realty-cascade/pkgs/container/realty-cascade
-Запуск: `docker run -p 8501:8501 ghcr.io/<логин>/realty-cascade:latest`
+## Данные
+Kaggle: [House Sales in King County, USA](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction).
+21 613 продаж домов с мая 2014 по май 2015 года, цены от $75 000 до $7 700 000.
 
-Версии библиотек в requirements.txt зафиксированы: модели сохранены именно ими.
+## Каскад моделей
+**Ступень 1 - сегментатор.** По классу постройки (grade), берегу воды и виду из окон дом попадает в один из 4 сегментов.
 
-## Запуск готового образа
-1. С Docker:
-       docker run -p 8501:8501 ghcr.io/wak1zahe/realty-cascade:latest
-   затем открыть http://localhost:8501
-2. Без Docker, через GitHub Codespaces: открыть https://github.com/codespaces/new?repo=wak1zahe/realty-cascade ,
-   нажать Create codespace, в терминале выполнить ту же команду docker run, открыть порт 8501 на вкладке PORTS.
-3. Без Docker, с Python: скачать репозиторий (Code -> Download ZIP), затем
-       pip install -r requirements.txt
-       streamlit run app.py
+**Ступень 2 - эксперт сегмента.** Для каждого сегмента из 11 вариантов выбрана модель с наименьшей ошибкой
+(MAPE на 5-фолдовой кросс-валидации) именно в этом сегменте.
 
-Страница образа: https://github.com/wak1zahe/realty-cascade/pkgs/container/realty-cascade
+| Сегмент | Правило | Эксперт | MAPE эксперта | MAPE общей модели |
+| --- | --- | --- | --- | --- |
+| Эконом | grade ≤ 6 | Ridge, обученная на эконом-домах | 19,45 % | 19,50 % |
+| Стандарт | grade 7-8 | среднее двух бустингов: обычного и медианного | 11,94 % | 12,02 % |
+| Выше среднего | grade 9 | среднее трёх бустингов: по цене, медианного, по цене кв. фута | 10,54 % | 10,88 % |
+| Премиум | grade ≥ 10, берег воды или вид 3-4 | те же три бустинга с весом ×3 на премиум-дома | 14,30 % | 14,85 % |
+
+На отложенном тесте (4 323 продажи) ошибка каскада 12,4 % против 12,6 % у одной общей модели.
+Каскад точнее в 3 сегментах из 4, в премиуме ошибка меньше на $6 100 на дом.
+
+## Структура репозитория
+| Файл | Что это |
+| --- | --- |
+| `app.py` | приложение Streamlit |
+| `cascade.py` | общая логика: признаки, сегментатор, предсказание |
+| `models/cascade.joblib` | сохранённый каскад (7 моделей, правила, справочник районов) |
+| `Cascade_KingCountyHouses.py` | обучение каскада |
+| `data/kc_house_data.csv` | исходные данные |
+| `requirements.txt` | библиотеки для приложения (версии зафиксированы под сохранённые модели) |
+| `Dockerfile`, `.github/workflows/` | Docker-образ и его автосборка |
+
+## Запуск у себя
+С Python 3.13:
+
+    pip install -r requirements.txt
+    streamlit run app.py
+
+С Docker (логин не нужен):
+
+    docker run -p 8501:8501 ghcr.io/wak1zahe/realty-cascade:latest
+
+Затем открыть http://localhost:8501.
+
+Переобучить каскад: `pip install -r requirements-train.txt`, затем `python Cascade_KingCountyHouses.py` (около 2 минут).
