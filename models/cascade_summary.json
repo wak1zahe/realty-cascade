@@ -1,0 +1,67 @@
+{
+  "experts": {
+    "0": {
+      "name": "economy",
+      "rule": "Эконом: класс постройки (grade) 6 и ниже",
+      "candidate": "локальная Ridge",
+      "members": [
+        "ridge_local0"
+      ],
+      "cv_mape": 19.455,
+      "cv_mape_global": 19.504,
+      "cv_within_10": 38.64
+    },
+    "1": {
+      "name": "standard",
+      "rule": "Стандарт: grade 7-8",
+      "candidate": "ансамбль общих l2+abs",
+      "members": [
+        "l2_global",
+        "abs_global"
+      ],
+      "cv_mape": 11.936,
+      "cv_mape_global": 12.019,
+      "cv_within_10": 56.1
+    },
+    "2": {
+      "name": "upper",
+      "rule": "Выше среднего: grade 9",
+      "candidate": "ансамбль общих l2+abs+ppsf",
+      "members": [
+        "l2_global",
+        "abs_global",
+        "ppsf_global"
+      ],
+      "cv_mape": 10.543,
+      "cv_mape_global": 10.877,
+      "cv_within_10": 62.43
+    },
+    "3": {
+      "name": "premium",
+      "rule": "Премиум: grade 10+ или берег воды или вид 3-4",
+      "candidate": "ансамбль взвешенных l2+abs+ppsf",
+      "members": [
+        "l2_w3",
+        "abs_w3",
+        "ppsf_w3"
+      ],
+      "cv_mape": 14.305,
+      "cv_mape_global": 14.846,
+      "cv_within_10": 47.54
+    }
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "models": [
+    "abs_global",
+    "abs_w3",
+    "l2_global",
+    "l2_w3",
+    "ppsf_global",
+    "ppsf_w3",
+    "ridge_local0"
+  ]
+}
