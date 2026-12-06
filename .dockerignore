@@ -1,0 +1,7 @@
+results/
+*.txt
+!requirements.txt
+!requirements-train.txt
+__pycache__/
+.github/
+*.md

@@ -1,0 +1,3 @@
+# для переобучения каскада (Cascade_KingCountyHouses.py) нужен ещё matplotlib
+-r requirements.txt
+matplotlib==3.11.2
