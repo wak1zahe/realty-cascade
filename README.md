@@ -41,3 +41,15 @@
 Запуск: `docker run -p 8501:8501 ghcr.io/<логин>/realty-cascade:latest`
 
 Версии библиотек в requirements.txt зафиксированы: модели сохранены именно ими.
+
+## Запуск готового образа
+1. С Docker:
+       docker run -p 8501:8501 ghcr.io/wak1zahe/realty-cascade:latest
+   затем открыть http://localhost:8501
+2. Без Docker, через GitHub Codespaces: открыть https://github.com/codespaces/new?repo=wak1zahe/realty-cascade ,
+   нажать Create codespace, в терминале выполнить ту же команду docker run, открыть порт 8501 на вкладке PORTS.
+3. Без Docker, с Python: скачать репозиторий (Code -> Download ZIP), затем
+       pip install -r requirements.txt
+       streamlit run app.py
+
+Страница образа: https://github.com/wak1zahe/realty-cascade/pkgs/container/realty-cascade
