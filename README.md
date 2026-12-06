@@ -59,10 +59,20 @@ Kaggle: [House Sales in King County, USA](https://www.kaggle.com/datasets/harlfo
     pip install -r requirements.txt
     streamlit run app.py
 
-С Docker (логин не нужен):
+С Docker:
 
     docker run -p 8501:8501 ghcr.io/wak1zahe/realty-cascade:latest
 
 Затем открыть http://localhost:8501.
+
+Без Docker на компьютере, через GitHub Codespaces:
+1. Открыть https://github.com/codespaces/new?repo=wak1zahe/realty-cascade и нажать **Create codespace**.
+2. Когда загрузится редактор, в терминале внизу (если его нет - Ctrl+\`) выполнить:
+
+       docker run -p 8501:8501 ghcr.io/wak1zahe/realty-cascade:latest
+
+3. Дождаться строки `You can now view your Streamlit app`, затем нажать **Open in Browser**
+   во всплывшем окне (или вкладка **PORTS** → значок 🌐 у порта 8501).
+4. После проверки остановить: Ctrl+C в терминале, затем https://github.com/codespaces → ⋯ → **Stop codespace**.
 
 Переобучить каскад: `pip install -r requirements-train.txt`, затем `python Cascade_KingCountyHouses.py` (около 2 минут).
